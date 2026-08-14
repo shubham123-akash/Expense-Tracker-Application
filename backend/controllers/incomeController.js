@@ -18,6 +18,15 @@ export const addIncome = async (req, res) => {
       });
     }
 
+    const parsedDate = new Date(date);
+
+      if (isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid date"
+        });
+      }
+
     const newIncome = new Income({
       userId,
       description,
@@ -93,7 +102,10 @@ export const updateIncome = async(req, res) => {
 // to delete an income
 export const deleteIncome = async(req, res) => {
   try {
-    const income = await Income.findByIdAndDelete({_id: req.params.id});
+    const income = await Income.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
   
     if(!income){
       return res.status(404).json({

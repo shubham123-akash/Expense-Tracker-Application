@@ -17,6 +17,15 @@ export const addExpense = async(req, res) => {
           });
       }
 
+      const parsedDate = new Date(date);
+
+      if (isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid date"
+        });
+      }
+
       const newExpense = new Expense({
         userId,
         description,
@@ -95,7 +104,6 @@ export const updateExpense = async(req, res) => {
 // to delete an expense
 export const deleteExpense = async(req, res) => {
   try {
-    // const expense = await Expense.findByIdAndDelete({_id: req.params.id});
 
     const expense = await Expense.findOneAndDelete({
       _id: req.params.id,

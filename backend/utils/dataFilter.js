@@ -7,7 +7,7 @@ const getDateRange = (range) => {
             start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             break;
         case "weekly":
-            const firstDayOfWeek = now.getDate() - now.getDate();
+            const firstDayOfWeek = now.getDate() - now.getDay();
             start = new Date(now.setDate(firstDayOfWeek));
             break;
         case "monthly":
