@@ -9,6 +9,8 @@ import axios from 'axios';
 import Income from './pages/Income';
 import Expense from './pages/Expense';
 import Profile from './pages/Profile';
+import Budgets from './pages/Budgets';
+import Recurring from './pages/Recurring';
 
 const API_URL = 'http://localhost:4000';
 
@@ -256,6 +258,9 @@ function App() {
           />
         }
         />
+
+        <Route path='/budgets' element={<Budgets />} />
+        <Route path='/recurring' element={<Recurring />} />
 
         <Route path='/profile' element={
           <Profile

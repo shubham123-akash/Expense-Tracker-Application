@@ -7,6 +7,8 @@ import userRouter from "./routes/authRoutes.js";
 import incomeRouter from "./routes/incomeRoutes.js";
 import expenseRouter from "./routes/expenseRoutes.js";
 import dashboardRouter from "./routes/dashboardRoutes.js";
+import budgetRouter from "./routes/budgetRoutes.js";
+import recurringRouter from "./routes/recurringRoutes.js";
 
 
 dotenv.config({
@@ -37,6 +39,8 @@ app.use("/api/v1/user", userRouter);
 app.use("/api/v1/income", incomeRouter);
 app.use("/api/v1/expense", expenseRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
+app.use("/api/v1/budget", budgetRouter);
+app.use("/api/v1/recurring", recurringRouter);
 
 
 app.listen(process.env.PORT, () => {

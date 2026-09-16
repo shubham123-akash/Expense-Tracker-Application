@@ -1,6 +1,8 @@
 import Expense from "../models/Expense.js";
+import Budget from "../models/Budget.js";
 import getDateRange from "../utils/dataFilter.js";
 import XLSX from "xlsx";
+import { processDueRecurring } from "../utils/recurringProcessor.js";
 
 
 // add expense
@@ -17,15 +19,6 @@ export const addExpense = async(req, res) => {
           });
       }
 
-      const parsedDate = new Date(date);
-
-      if (isNaN(parsedDate.getTime())) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid date"
-        });
-      }
-
       const newExpense = new Expense({
         userId,
         description,
@@ -35,9 +28,36 @@ export const addExpense = async(req, res) => {
       });
   
       await newExpense.save();
+
+      // check whether this expense pushed the category's monthly budget over its limit
+      let budgetWarning = null;
+      const expenseDate = new Date(date);
+      const monthStart = new Date(expenseDate.getFullYear(), expenseDate.getMonth(), 1);
+      const monthEnd = new Date(expenseDate.getFullYear(), expenseDate.getMonth() + 1, 0, 23, 59, 59, 999);
+
+      const budget = await Budget.findOne({ userId, category, month: monthStart });
+      if (budget) {
+        const monthExpenses = await Expense.find({
+          userId,
+          category,
+          date: { $gte: monthStart, $lte: monthEnd },
+        });
+        const spent = monthExpenses.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+
+        if (spent > budget.limit) {
+          budgetWarning = {
+            category,
+            limit: budget.limit,
+            spent,
+            overBy: spent - budget.limit,
+          };
+        }
+      }
+
       res.json({
         message: "Expense added successfully",
-        success: true
+        success: true,
+        budgetWarning
       })
         
     } catch (error) {
@@ -52,6 +72,7 @@ export const addExpense = async(req, res) => {
 export const getAllExpense = async(req, res) => {
     try {
       const userId = req.user._id;
+      await processDueRecurring(userId);
   
       const expense = await Expense.find({userId}).sort({date: -1});
       res.json(expense);
@@ -104,6 +125,7 @@ export const updateExpense = async(req, res) => {
 // to delete an expense
 export const deleteExpense = async(req, res) => {
   try {
+    // const expense = await Expense.findByIdAndDelete({_id: req.params.id});
 
     const expense = await Expense.findOneAndDelete({
       _id: req.params.id,

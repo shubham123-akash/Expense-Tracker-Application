@@ -2,6 +2,7 @@ import Income from "../models/Income.js";
 import mongoose from "mongoose";
 import XLSX from "xlsx";
 import getDateRange from "../utils/dataFilter.js";
+import { processDueRecurring } from "../utils/recurringProcessor.js";
 
 
 
@@ -53,6 +54,7 @@ export const addIncome = async (req, res) => {
 export const getAllIncome = async(req, res) => {
   try {
     const userId = req.user._id;
+    await processDueRecurring(userId);
   
     const income = await Income.find({userId}).sort({date: -1});
     res.json(income);
